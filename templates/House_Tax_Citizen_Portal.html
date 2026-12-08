@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Tax — Municipal Citizen Property Tax Portal</title>
+  <style>
+    :root {
+      --primary: #0f294a;
+      --primary-light: #1a4375;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 4px 20px -2px rgba(15, 41, 74, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .civic-strip {
+      background: #08182e;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .civic-strip-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #14b8a6;
+      margin-right: 6px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 41, 74, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row { display: flex; align-items: center; gap: 0.5rem; }
+    .brand h1 { font-size: 1.3rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+    .brand p { font-size: 0.8rem; color: var(--text-subtle); }
+
+    .fy-pill {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid #99f6e4;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .user-session-bar { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+    .pid-badge {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      padding: 0.4rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-teal { background: var(--teal); color: #fff; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25); }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sm { padding: 0.42rem 0.8rem; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    main { flex: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: 1.75rem 1.25rem; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .card-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+    .card-header p { font-size: 0.82rem; color: var(--text-subtle); }
+    .card-body { padding: 1.4rem; }
+    .auth-wrapper { max-width: 540px; margin: 1rem auto 2rem; }
+    .auth-hero { text-align: center; margin-bottom: 1.4rem; }
+    .auth-hero h2 { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .auth-hero p { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-tab-btn {
+      padding: 0.65rem;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+
+    input[type="text"], input[type="tel"], input[type="number"], input[type="password"], select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .demo-box {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .demo-box p { font-size: 0.8rem; color: var(--text-muted); }
+    .demo-box code { background: #e2e8f0; padding: 0.1rem 0.35rem; border-radius: 5px; font-weight: 700; color: var(--primary); }
+
+    .reg-success-box {
+      text-align: center;
+      padding: 1.75rem 1.25rem;
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+    }
+
+    .check-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      box-shadow: 0 6px 14px rgba(13, 148, 136, 0.28);
+    }
+
+    .generated-pid-display {
+      margin: 1rem auto;
+      padding: 0.85rem 1.25rem;
+      background: #fff;
+      border: 2px dashed var(--teal);
+      border-radius: 12px;
+      max-width: 310px;
+    }
+
+    .generated-pid-display span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); font-weight: 700; }
+    .generated-pid-display strong { display: block; font-size: 1.45rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--primary); margin-top: 0.2rem; }
+
+    .welcome-banner {
+      background: linear-gradient(125deg, var(--primary) 0%, #153e6c 65%, var(--teal-dark) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-banner h2 { font-size: 1.35rem; font-weight: 800; }
+    .welcome-banner p { font-size: 0.88rem; color: #cbd5e1; margin-top: 0.2rem; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .status-paid { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+    .status-pending { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+    .dashboard-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.5rem; margin-bottom: 1.5rem; align-items: start; }
+
+    .prop-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-item span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); font-weight: 600; }
+    .meta-item strong { display: block; font-size: 0.92rem; color: var(--text); margin-top: 0.15rem; }
+
+    .tax-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .tax-table td { padding: 0.65rem 0.25rem; border-bottom: 1px solid var(--border-light); }
+    .tax-table td:last-child { text-align: right; font-weight: 600; }
+    .tax-table tr.rebate td:last-child { color: var(--teal-dark); }
+    .tax-table tr.total-row td { border-bottom: none; border-top: 2px solid var(--primary); padding-top: 0.85rem; font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+
+    .upi-apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+
+    .upi-app-btn {
+      padding: 0.55rem 0.35rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .upi-app-btn:hover, .upi-app-btn.selected { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-dark); }
+
+    .qr-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .qr-svg-wrap { background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
+    .qr-info h4 { font-size: 0.86rem; font-weight: 700; color: var(--primary); }
+    .qr-info p { font-size: 0.76rem; color: var(--text-subtle); margin-top: 0.2rem; }
+
+    .paid-confirmation-panel { background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 12px; padding: 1.15rem; text-align: center; }
+    .paid-confirmation-panel h4 { color: var(--success-text); font-size: 1rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .paid-confirmation-panel p { color: #047857; font-size: 0.83rem; margin-bottom: 0.9rem; }
+
+    .table-responsive { overflow-x: auto; }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+    .history-table th { background: #f8fafc; color: var(--text-subtle); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border-light); }
+    .history-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; }
+
+    .alert-box { padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.85rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid var(--teal);
+      z-index: 60;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+    .modal-card { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
+    .receipt-sheet { padding: 1.75rem; background: #fff; }
+    .receipt-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.15rem; }
+    .receipt-header h3 { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .receipt-header p { font-size: 0.78rem; color: var(--text-subtle); }
+
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.82rem;
+    }
+
+    .receipt-grid span { display: block; color: var(--text-subtle); font-size: 0.72rem; }
+    .receipt-rows { margin-bottom: 1.1rem; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid var(--border-light); font-size: 0.88rem; }
+    .receipt-total-banner { background: var(--success-bg); border: 1px solid var(--success-border); border-radius: 10px; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .receipt-total-banner strong { font-size: 1.35rem; color: var(--success-text); }
+    .modal-footer { padding: 0.9rem 1.5rem; background: #f8fafc; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; gap: 0.75rem; }
+
+    footer { background: var(--surface); border-top: 1px solid var(--border-light); padding: 1rem 1.25rem; font-size: 0.78rem; color: var(--text-subtle); margin-top: auto; }
+    .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+    @media (max-width: 860px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .prop-meta-grid { grid-template-columns: 1fr 1fr; }
+      .upi-apps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; inset: 0; width: 100%; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="civic-strip">
+    <div class="civic-strip-inner">
+      <div><span class="status-dot"></span>Municipal Corporation e-Governance • Self-Assessment Scheme (SAS)</div>
+      <div>Citizen Helpline: <strong>1800-425-1533</strong> • Instant UPI Tax Settlement</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+            <path d="M9 9h.01"/><path d="M15 9h.01"/><path d="M9 12h.01"/><path d="M15 12h.01"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>House Tax</h1>
+            <span class="fy-pill">FY 2026-27</span>
+          </div>
+          <p>Municipal Property Tax Citizen Portal</p>
+        </div>
+      </div>
+
+      <div id="headerSessionControls" class="user-session-bar hidden">
+        <span id="headerPidBadge" class="pid-badge">PID-2026-1001</span>
+        <button type="button" onclick="logoutCitizen()" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="authSection" class="auth-wrapper">
+      <div class="auth-hero">
+        <h2>Citizen Property Tax Services</h2>
+        <p>Sign in with your Property ID or register a new property to generate your PID and pay tax online.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tabLoginBtn" type="button" class="auth-tab-btn active" onclick="switchAuthTab('login')">Citizen Login</button>
+        <button id="tabRegisterBtn" type="button" class="auth-tab-btn" onclick="switchAuthTab('register')">New Registration</button>
+      </div>
+
+      <div id="loginPanel" class="card">
+        <div class="card-header">
+          <div>
+            <h2>Citizen Portal Login</h2>
+            <p>Enter your registered Property ID and password</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="loginErrorBox" class="alert-box alert-error hidden"></div>
+          <form id="loginForm" onsubmit="handleCitizenLogin(event)">
+            <div class="form-group">
+              <label for="loginPid">Property ID (PID) *</label>
+              <input id="loginPid" type="text" required placeholder="e.g., PID-2026-1001" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password *</label>
+              <input id="loginPassword" type="password" required placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Login to Property Account</button>
+          </form>
+
+          <div class="demo-box">
+            <div>
+              <p><strong>Demo Citizen Account:</strong></p>
+              <p>PID: <code>PID-2026-1001</code> • Pass: <code>pass123</code></p>
+            </div>
+            <button type="button" onclick="fillDemoCredentials()" class="btn btn-outline btn-sm">Fill Demo Credentials</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="registerPanel" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2>New Property Registration (SAS)</h2>
+            <p>Enroll your property to generate a unique Property ID & annual tax assessment</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="registerErrorBox" class="alert-box alert-error hidden"></div>
+          <form id="registerForm" onsubmit="handleCitizenRegistration(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="regName">Owner Full Name *</label>
+                <input id="regName" type="text" required placeholder="e.g., Karthik Subramanian" />
+              </div>
+              <div class="form-group">
+                <label for="regMobile">Mobile Number *</label>
+                <input id="regMobile" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+              </div>
+              <div class="form-group">
+                <label for="regZone">Ward / Guidance Zone *</label>
+                <select id="regZone" required>
+                  <option value="Zone A">Zone A — Prime Central Ward</option>
+                  <option value="Zone B" selected>Zone B — Standard Residential Ward</option>
+                  <option value="Zone C">Zone C — Suburban / Developing Ward</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="regCategory">Property Category *</label>
+                <select id="regCategory" required>
+                  <option value="Residential" selected>Residential</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Mixed-Use">Mixed-Use</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="regArea">Built-up Area (sq. ft.) *</label>
+                <input id="regArea" type="number" min="100" max="100000" required value="1200" />
+              </div>
+              <div class="form-group">
+                <label for="regOccupancy">Occupancy Type *</label>
+                <select id="regOccupancy" required>
+                  <option value="Self-Occupied" selected>Self-Occupied</option>
+                  <option value="Rented">Rented / Tenanted</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="regPassword">Create Account Password *</label>
+                <input id="regPassword" type="password" minlength="4" required placeholder="Choose a password (min. 4 characters)" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-teal btn-block">Register & Generate Property ID</button>
+          </form>
+
+          <div id="regSuccessCard" class="reg-success-box hidden">
+            <div class="check-circle">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h3 style="color: var(--primary); font-size: 1.15rem; font-weight: 800;">Property Registered Successfully!</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Please note down your official Municipal Property ID below. Use this PID and your password to sign in.
+            </p>
+            <div class="generated-pid-display">
+              <span>Your Official Property ID</span>
+              <strong id="createdPidText">PID-2026-0000</strong>
+            </div>
+            <p id="createdTaxSummaryText" style="font-size: 0.85rem; font-weight: 700; color: var(--teal-dark); margin-bottom: 1.1rem;">
+              Assessed FY 2026-27 Tax: ₹0
+            </p>
+            <button type="button" onclick="proceedToLoginWithNewPid()" class="btn btn-primary btn-block">Proceed to Login →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="hidden">
+      <div class="welcome-banner">
+        <div>
+          <h2 id="dashWelcomeName">Welcome, Citizen</h2>
+          <p id="dashSubInfo">Property ID: PID-2026-1001 • Mobile: 9876543210</p>
+        </div>
+        <div id="dashStatusBadgeWrap">
+          <span class="status-pill status-pending">Pending for FY 2026-27</span>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Property Particulars & Tax Assessment</h2>
+              <p>Self-Assessment Scheme (SAS) calculation for FY 2026-27</p>
+            </div>
+            <span id="cardStatusPill" class="status-pill status-pending">Pending</span>
+          </div>
+          <div class="card-body">
+            <div class="prop-meta-grid">
+              <div class="meta-item"><span>Property ID</span><strong id="metaPid" class="mono">PID-2026-1001</strong></div>
+              <div class="meta-item"><span>Owner Name</span><strong id="metaOwner">—</strong></div>
+              <div class="meta-item"><span>Ward / Zone</span><strong id="metaZone">—</strong></div>
+              <div class="meta-item"><span>Category</span><strong id="metaCategory">—</strong></div>
+              <div class="meta-item"><span>Built-up Area</span><strong id="metaArea">—</strong></div>
+              <div class="meta-item"><span>Occupancy</span><strong id="metaOccupancy">—</strong></div>
+            </div>
+
+            <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); margin-bottom: 0.5rem;">
+              Itemized Annual Tax Breakdown (INR)
+            </h3>
+
+            <table class="tax-table">
+              <tbody>
+                <tr>
+                  <td>Base Annual Property Tax (<span id="taxRateNote">₹3.20/sq.ft × 1.0x</span>)</td>
+                  <td id="breakdownBase">₹0</td>
+                </tr>
+                <tr class="rebate">
+                  <td id="breakdownAdjustmentLabel">Early Bird Digital Rebate (5%)</td>
+                  <td id="breakdownAdjustment">- ₹0</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total Payable Tax (FY 2026-27)</td>
+                  <td id="breakdownTotal">₹0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Online Tax Payment via UPI</h2>
+              <p>Zero convenience fee • Instant digital challan</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="upiPaymentBox">
+              <label>Quick Select UPI App</label>
+              <div class="upi-apps-grid">
+                <button type="button" class="upi-app-btn selected" onclick="selectUpiApp(this, '@okicici')">GPay</button>
+                <button type="button" class="upi-app-btn" onclick="selectUpiApp(this, '@ybl')">PhonePe</button>
+                <button type="button" class="upi-app-btn" onclick="selectUpiApp(this, '@paytm')">Paytm</button>
+                <button type="button" class="upi-app-btn" onclick="selectUpiApp(this, '@upi')">BHIM UPI</button>
+              </div>
+
+              <div class="qr-preview-box">
+                <div class="qr-svg-wrap" id="dynamicQrContainer" aria-label="Municipal UPI QR Code">
+                  <svg width="76" height="76" viewBox="0 0 36 36" fill="#0f294a">
+                    <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#0f294a" stroke-width="2.2"/>
+                    <rect x="5" y="5" width="4" height="4"/>
+                    <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="#0f294a" stroke-width="2.2"/>
+                    <rect x="27" y="5" width="4" height="4"/>
+                    <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="#0f294a" stroke-width="2.2"/>
+                    <rect x="5" y="27" width="4" height="4"/>
+                    <rect x="15" y="3" width="3" height="3"/><rect x="19" y="7" width="3" height="3"/>
+                    <rect x="15" y="14" width="6" height="6" rx="1" fill="#0d9488"/>
+                    <rect x="3" y="15" width="4" height="3"/><rect x="9" y="17" width="3" height="4"/>
+                    <rect x="24" y="15" width="4" height="3"/><rect x="30" y="18" width="4" height="4"/>
+                    <rect x="15" y="24" width="3" height="4"/><rect x="20" y="28" width="4" height="4"/>
+                    <rect x="27" y="25" width="6" height="3"/><rect x="26" y="31" width="8" height="3"/>
+                  </svg>
+                </div>
+                <div class="qr-info">
+                  <h4>Scan & Pay via BharatQR / UPI</h4>
+                  <p>Merchant: <strong>housetax.municipal@sbi</strong></p>
+                  <p>Ref: <span id="qrPidRef" class="mono">PID-2026-1001</span></p>
+                </div>
+              </div>
+
+              <form onsubmit="processUpiPayment(event)">
+                <div class="form-group">
+                  <label for="upiIdInput">Enter Your UPI ID (VPA) *</label>
+                  <input id="upiIdInput" type="text" required value="citizen@okicici" placeholder="yourname@upi" />
+                </div>
+                <button type="submit" id="upiPayBtn" class="btn btn-teal btn-block">Pay ₹0 via UPI</button>
+              </form>
+            </div>
+
+            <div id="upiPaidStateBox" class="paid-confirmation-panel hidden">
+              <h4>Tax Paid for FY 2026-27</h4>
+              <p id="paidLatestSummary">Your annual municipal house tax has been settled in full.</p>
+              <button type="button" onclick="openLatestReceipt()" class="btn btn-primary btn-sm">View / Print Official Receipt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Tax Payment History & Digital Receipts</h2>
+            <p>Complete ledger of past and current financial year settlements</p>
+          </div>
+          <span id="historyCountPill" class="fy-pill">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Receipt No.</th>
+                <th>Financial Year</th>
+                <th>Payment Date</th>
+                <th>UPI ID / Mode</th>
+                <th>Amount Paid</th>
+                <th>Status</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="paymentHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="receiptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="receiptPrintArea" class="receipt-sheet">
+        <div class="receipt-header">
+          <div>
+            <h3>HOUSE TAX — MUNICIPAL RECEIPT</h3>
+            <p>Self-Assessment Scheme (SAS) Official Payment Challan</p>
+          </div>
+          <span class="status-pill status-paid">PAID</span>
+        </div>
+
+        <div class="receipt-grid">
+          <div><span>Receipt Number</span><strong id="rcptNo" class="mono">RCT-2026-1001</strong></div>
+          <div><span>UPI Transaction ID</span><strong id="rcptTxnId" class="mono">UPI4098217364</strong></div>
+          <div><span>Property ID (PID)</span><strong id="rcptPid" class="mono">PID-2026-1001</strong></div>
+          <div><span>Payment Date</span><strong id="rcptDate">06 Dec 2026</strong></div>
+        </div>
+
+        <div class="receipt-rows">
+          <div class="receipt-row"><span style="color: var(--text-subtle);">Owner Name</span><strong id="rcptOwner">—</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-subtle);">Financial Year</span><strong id="rcptFy">FY 2026-27</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-subtle);">Ward / Zone & Category</span><strong id="rcptZoneCat">—</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-subtle);">Built-up Area & Occupancy</span><strong id="rcptAreaOcc">—</strong></div>
+          <div class="receipt-row" style="border-bottom: none;"><span style="color: var(--text-subtle);">Payment Mode / UPI VPA</span><strong id="rcptMode">—</strong></div>
+        </div>
+
+        <div class="receipt-total-banner">
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--success-text); text-transform: uppercase;">Total Amount Remitted</div>
+            <div style="font-size: 0.72rem; color: #047857;">Inclusive of Cess & Rebates</div>
+          </div>
+          <strong id="rcptAmount">₹0</strong>
+        </div>
+
+        <p style="font-size: 0.72rem; color: var(--text-subtle); text-align: center; margin-top: 1rem;">
+          System-generated digital receipt under the Municipal House Tax e-Governance Portal. Valid without physical signature.
+        </p>
+      </div>
+
+      <div class="modal-footer no-print">
+        <button type="button" onclick="closeReceiptModal()" class="btn btn-outline btn-sm">Close</button>
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print / Save PDF Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© 2026 <strong>House Tax</strong> — Municipal Citizen e-Governance Portal</span>
+      <span>All amounts in Indian Rupees (₹ INR)</span>
+    </div>
+  </footer>
+  <script>
+    const STORAGE_SESSION_KEY = 'house_tax_active_pid_v2';
+    let currentUser = null;
+    let newlyCreatedPid = '';
+
+    function formatINR(val) {
+      return '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+
+    function calculateSasBreakdown(area, zone, category, occupancy, hasArrears = false) {
+      const zoneRates = { 'Zone A': 4.5, 'Zone B': 3.2, 'Zone C': 2.1 };
+      const categoryMultipliers = { 'Residential': 1.0, 'Commercial': 2.2, 'Mixed-Use': 1.6 };
+      const occupancyMultipliers = { 'Self-Occupied': 1.0, 'Rented': 1.4 };
+
+      const rate = zoneRates[zone] || 3.2;
+      const catMult = categoryMultipliers[category] || 1.0;
+      const occMult = occupancyMultipliers[occupancy] || 1.0;
+      const combinedMult = catMult * occMult;
+
+      const baseTax = Math.round((Number(area) || 0) * rate * combinedMult);
+      const adjustment = hasArrears ? Math.round(baseTax * 0.08) : -Math.round(baseTax * 0.05);
+      const totalPayable = Math.max(500, baseTax + adjustment);
+
+      return { rate, combinedMult, baseTax, adjustment, isArrear: hasArrears, totalPayable };
+    }
+
+    function showToast(msg) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function switchAuthTab(tab) {
+      const loginPanel = document.getElementById('loginPanel');
+      const registerPanel = document.getElementById('registerPanel');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('registerErrorBox').classList.add('hidden');
+
+      if (tab === 'login') {
+        loginPanel.classList.remove('hidden');
+        registerPanel.classList.add('hidden');
+        tabLoginBtn.classList.add('active');
+        tabRegisterBtn.classList.remove('active');
+      } else {
+        loginPanel.classList.add('hidden');
+        registerPanel.classList.remove('hidden');
+        tabLoginBtn.classList.remove('active');
+        tabRegisterBtn.classList.add('active');
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('regSuccessCard').classList.add('hidden');
+      }
+    }
+
+    function fillDemoCredentials() {
+      document.getElementById('loginPid').value = 'PID-2026-1001';
+      document.getElementById('loginPassword').value = 'pass123';
+      showToast('Demo credentials filled. Click Login to continue.');
+    }
+
+    async function handleCitizenRegistration(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('registerErrorBox');
+      errBox.classList.add('hidden');
+
+      const payload = {
+        ownerName: document.getElementById('regName').value.trim(),
+        mobile: document.getElementById('regMobile').value.trim(),
+        zone: document.getElementById('regZone').value,
+        category: document.getElementById('regCategory').value,
+        area: Number(document.getElementById('regArea').value),
+        occupancy: document.getElementById('regOccupancy').value,
+        password: document.getElementById('regPassword').value
+      };
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Registration failed.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        newlyCreatedPid = data.pid;
+        document.getElementById('createdPidText').textContent = data.pid;
+        document.getElementById('createdTaxSummaryText').textContent =
+          `Assessed FY 2026-27 Property Tax: ${formatINR(data.taxBreakdown.totalPayable)}`;
+
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('regSuccessCard').classList.remove('hidden');
+        document.getElementById('registerForm').reset();
+        showToast(`Property registered! Your PID is ${data.pid}`);
+      } catch (err) {
+        errBox.textContent = 'Cannot reach backend server. Make sure app.py is running.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function proceedToLoginWithNewPid() {
+      switchAuthTab('login');
+      document.getElementById('loginPid').value = newlyCreatedPid;
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginPassword').focus();
+    }
+
+    async function handleCitizenLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('loginErrorBox');
+      errBox.classList.add('hidden');
+
+      const pid = document.getElementById('loginPid').value.trim().toUpperCase();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pid, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Invalid Property ID or Password.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        currentUser = data.user;
+        sessionStorage.setItem(STORAGE_SESSION_KEY, currentUser.pid);
+        renderCitizenDashboard();
+        showToast(`Welcome back, ${currentUser.ownerName}!`);
+      } catch (err) {
+        errBox.textContent = 'Cannot reach backend server. Make sure app.py is running.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutCitizen() {
+      currentUser = null;
+      sessionStorage.removeItem(STORAGE_SESSION_KEY);
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('headerSessionControls').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      showToast('Logged out of House Tax Citizen Portal.');
+    }
+
+    function renderCitizenDashboard() {
+      if (!currentUser) return;
+
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.remove('hidden');
+      document.getElementById('headerSessionControls').classList.remove('hidden');
+      document.getElementById('headerPidBadge').textContent = currentUser.pid;
+
+      document.getElementById('dashWelcomeName').textContent = `Welcome, ${currentUser.ownerName}`;
+      document.getElementById('dashSubInfo').textContent =
+        `Property ID: ${currentUser.pid} • Registered Mobile: +91 ${currentUser.mobile}`;
+
+      const isPaid = currentUser.status === 'Paid';
+      document.getElementById('dashStatusBadgeWrap').innerHTML = isPaid
+        ? `<span class="status-pill status-paid">Paid for FY 2026-27</span>`
+        : `<span class="status-pill status-pending">Pending for FY 2026-27</span>`;
+
+      const cardPill = document.getElementById('cardStatusPill');
+      cardPill.className = isPaid ? 'status-pill status-paid' : 'status-pill status-pending';
+      cardPill.textContent = isPaid ? 'Paid for FY 2026-27' : 'Pending';
+
+      document.getElementById('metaPid').textContent = currentUser.pid;
+      document.getElementById('metaOwner').textContent = currentUser.ownerName;
+      document.getElementById('metaZone').textContent = currentUser.zone;
+      document.getElementById('metaCategory').textContent = currentUser.category;
+      document.getElementById('metaArea').textContent = `${Number(currentUser.area).toLocaleString('en-IN')} sq. ft.`;
+      document.getElementById('metaOccupancy').textContent = currentUser.occupancy;
+
+      const tb = currentUser.taxBreakdown ||
+        calculateSasBreakdown(currentUser.area, currentUser.zone, currentUser.category, currentUser.occupancy);
+
+      document.getElementById('taxRateNote').textContent = `₹${tb.rate.toFixed(2)}/sq.ft × ${tb.combinedMult.toFixed(2)}x`;
+      document.getElementById('breakdownBase').textContent = formatINR(tb.baseTax);
+
+      if (tb.adjustment < 0) {
+        document.getElementById('breakdownAdjustmentLabel').textContent = 'Early Bird Digital Rebate (5%)';
+        document.getElementById('breakdownAdjustment').textContent = `- ${formatINR(Math.abs(tb.adjustment))}`;
+      } else {
+        document.getElementById('breakdownAdjustmentLabel').textContent = 'Arrears / Late Surcharge (8%)';
+        document.getElementById('breakdownAdjustment').textContent = `+ ${formatINR(tb.adjustment)}`;
+      }
+
+      document.getElementById('breakdownTotal').textContent = formatINR(tb.totalPayable);
+      document.getElementById('qrPidRef').textContent = currentUser.pid;
+
+      const upiBox = document.getElementById('upiPaymentBox');
+      const paidBox = document.getElementById('upiPaidStateBox');
+
+      if (isPaid) {
+        upiBox.classList.add('hidden');
+        paidBox.classList.remove('hidden');
+        const latestFy26 = currentUser.history.find(h => h.fy === 'FY 2026-27') || currentUser.history[0];
+        if (latestFy26) {
+          document.getElementById('paidLatestSummary').textContent =
+            `Paid ${formatINR(latestFy26.amount)} on ${latestFy26.date} via ${latestFy26.mode} (Receipt: ${latestFy26.receiptNo}).`;
+        }
+      } else {
+        upiBox.classList.remove('hidden');
+        paidBox.classList.add('hidden');
+        document.getElementById('upiPayBtn').textContent = `Pay ${formatINR(tb.totalPayable)} via UPI`;
+        const defaultHandle = currentUser.ownerName.toLowerCase().split(' ')[0].replace(/[^a-z]/g, '') || 'citizen';
+        document.getElementById('upiIdInput').value = `${defaultHandle}@okicici`;
+      }
+
+      renderPaymentHistory();
+    }
+
+    function selectUpiApp(btnEl, suffix) {
+      document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('selected'));
+      btnEl.classList.add('selected');
+      const input = document.getElementById('upiIdInput');
+      const prefix = (input.value.split('@')[0] || 'citizen').trim();
+      input.value = `${prefix}${suffix}`;
+    }
+
+    async function processUpiPayment(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.status === 'Paid') return;
+
+      const upiVpa = document.getElementById('upiIdInput').value.trim();
+      if (!upiVpa.includes('@') || upiVpa.length < 5) {
+        showToast('Please enter a valid UPI ID (e.g., name@okicici).');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/pay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pid: currentUser.pid, upiVpa })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Payment failed.');
+          return;
+        }
+
+        currentUser = data.user;
+        renderCitizenDashboard();
+        showToast(`UPI Payment of ${formatINR(data.amount)} successful! Receipt ${data.receiptNo} generated.`);
+        openReceiptModal(0);
+      } catch (err) {
+        showToast('Server error while processing payment.');
+      }
+    }
+
+    function renderPaymentHistory() {
+      const tbody = document.getElementById('paymentHistoryBody');
+      const countPill = document.getElementById('historyCountPill');
+      const records = currentUser.history || [];
+
+      countPill.textContent = `${records.length} ${records.length === 1 ? 'Record' : 'Records'}`;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-subtle);">
+              No tax payments recorded yet for ${currentUser.pid}. Complete your FY 2026-27 payment above to generate a receipt.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map((rec, index) => `
+        <tr>
+          <td class="mono" style="color: var(--primary);">${rec.receiptNo}</td>
+          <td><strong>${rec.fy}</strong></td>
+          <td>${rec.date}</td>
+          <td>${rec.mode}</td>
+          <td><strong>${formatINR(rec.amount)}</strong></td>
+          <td><span class="status-pill status-paid" style="padding: 0.2rem 0.65rem; font-size: 0.74rem;">${rec.status}</span></td>
+          <td style="text-align: right;">
+            <button type="button" onclick="openReceiptModal(${index})" class="btn btn-outline btn-sm">View / Print Receipt</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openLatestReceipt() {
+      if (currentUser && currentUser.history && currentUser.history.length > 0) {
+        openReceiptModal(0);
+      }
+    }
+
+    function openReceiptModal(historyIndex) {
+      if (!currentUser || !currentUser.history[historyIndex]) return;
+      const rec = currentUser.history[historyIndex];
+
+      document.getElementById('rcptNo').textContent = rec.receiptNo;
+      document.getElementById('rcptTxnId').textContent = rec.txnId || 'UPI' + Date.now().toString().slice(-10);
+      document.getElementById('rcptPid').textContent = currentUser.pid;
+      document.getElementById('rcptDate').textContent = rec.date;
+      document.getElementById('rcptOwner').textContent = currentUser.ownerName;
+      document.getElementById('rcptFy').textContent = rec.fy;
+      document.getElementById('rcptZoneCat').textContent = `${currentUser.zone} • ${currentUser.category}`;
+      document.getElementById('rcptAreaOcc').textContent = `${Number(currentUser.area).toLocaleString('en-IN')} sq. ft. • ${currentUser.occupancy}`;
+      document.getElementById('rcptMode').textContent = rec.mode;
+      document.getElementById('rcptAmount').textContent = formatINR(rec.amount);
+
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedPid = sessionStorage.getItem(STORAGE_SESSION_KEY);
+      if (savedPid) {
+        try {
+          const res = await fetch(`/api/citizen/${encodeURIComponent(savedPid)}`);
+          if (res.ok) {
+            const data = await res.json();
+            currentUser = data.user;
+            renderCitizenDashboard();
+          } else {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+          }
+        } catch (err) {
+          console.error('Could not restore session from server:', err);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
